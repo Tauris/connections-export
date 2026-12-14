@@ -5355,7 +5355,10 @@
             // its own question; this answer is about a list that is gone.
             if (thisRender !== componentsRender) return;
           // Name the run after the community, so its archive directory does too.
-          if (data && data.community) identifiedTargetLabel = data.community;
+          if (data && data.community) {
+            identifiedTargetLabel = data.community;
+            setIdentityName(data.community);
+          }
             loading.remove();
             const components = data.components || [];
             const knownCounts = components
@@ -5828,6 +5831,14 @@
     if (authEl) authEl.innerHTML = auth || "";
   }
 
+  //: The name, once a lookup finds it. A community's address carries a uuid,
+  //: not a name, so its name only arrives with the community's components.
+  function setIdentityName(name) {
+    const strip = $("identity-strip");
+    if (!name || !strip || strip.hidden) return;
+    $("is-name").textContent = name;
+  }
+
   function wireSourcePanel() {
     const change = $("change-source");
     if (change) {
@@ -5899,6 +5910,9 @@
   function applyIdentifyResult(result, url) {
     if (!result) return;
     if (result.ok) {
+      // A name kept from the previous identification is that subject's name,
+      // not this one's: it would label the box and the archive.
+      identifiedTargetLabel = null;
       identifiedBaseUrl = result.base_url || null;
       if (identifiedBaseUrl) $("field-base-url").value = identifiedBaseUrl;
       // What is being worked on just changed, and the chip reports exactly
@@ -5935,7 +5949,8 @@
         basic: "Username and password", paste_token: "Pasted token",
       }[($("field-auth-mode") || {}).value || "sspi"];
       showIdentityStrip({
-        name: identifiedTargetLabel || target || result.title || url,
+        name: target || result.title ||
+          (app === "community" ? "Looking up the community\u2026" : url),
         kind: APP_LABEL[app] || app,
         url,
         extra: "",
@@ -5987,10 +6002,13 @@
         fetch("/api/feed-info?url=" + encodeURIComponent(url || ""))
           .then((r) => r.json())
           .then((j) => {
+            // A later identification has taken over; this answer is not its.
+            if (lastIdentifiedUrl !== url) return;
             allCount.textContent = j.total != null ? j.total.toLocaleString() : "?";
             updateEstimate();
             const name = (j && j.title) || target;
             identifiedTargetLabel = name || null;
+            setIdentityName(name);
             setTailorMeta(describeMeta(name) + " — detected from the URL");
             setSetupNote(
               "ok",

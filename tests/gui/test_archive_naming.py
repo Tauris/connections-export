@@ -118,7 +118,7 @@ def test_the_console_sends_what_the_run_is_called():
 
     js = served_console_js()
     assert "target_label: identifiedTargetLabel || target || null" in js
-    assert "if (data && data.community) identifiedTargetLabel = data.community;" in js
+    assert "identifiedTargetLabel = data.community;" in js
 
 
 def test_start_falls_back_when_no_label_was_sent():

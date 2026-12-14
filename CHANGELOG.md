@@ -5,6 +5,16 @@ Notable changes to `connections-export`, newest first. Versions follow
 changes incompatibly only with a new major version; the format's own version
 is recorded inside every archive.
 
+## 1.1.1 — 2026-12-14
+
+### Fixed
+
+- **The source box names the community just identified.** Identifying a
+  second community left the box naming the first one (and the first showed
+  only its address), while the component list below showed the new one; the
+  archive could be named after the old community too. The box now says it is
+  looking the community up, then shows its name.
+
 ## 1.1.0 — 2026-11-23
 
 Forum attachments that were skipped, now captured, and a repair that adds
